@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadStream Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+    <nav class="bg-white border-b p-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-2"><div class="bg-indigo-600 p-2 rounded text-white"><i class="fas fa-bolt"></i></div><span class="font-bold text-xl">LeadStream<span class="text-indigo-600">Pro</span></span></div>
+    </nav>
+    <main class="max-w-5xl mx-auto p-6 grid md:grid-cols-3 gap-6">
+        <div class="md:col-span-1">
+            <textarea id="urlInput" rows="10" class="w-full p-4 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Paste URLs here (one per line)"></textarea>
+            <button onclick="runTool()" id="btn" class="w-full mt-4 bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition">Start Extraction</button>
+        </div>
+        <div class="md:col-span-2 bg-white rounded-xl border shadow-sm overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 border-b text-xs uppercase text-slate-400 font-bold">
+                    <tr><th class="p-4">Site</th><th class="p-4 text-right">Emails Found</th></tr>
+                </thead>
+                <tbody id="resultsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        async function runTool() {
+            const urls = document.getElementById('urlInput').value.split('\n').filter(u => u.trim() !== '');
+            const body = document.getElementById('resultsBody');
+            body.innerHTML = '';
+            
+            for (let url of urls) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td class="p-4 text-sm">${url}</td><td class="p-4 text-right text-slate-400 italic">Searching...</td>`;
+                body.appendChild(row);
+
+                try {
+                    // !!! CHANGE THE URL BELOW TO YOUR PYTHONANYWHERE LINK !!!
+                    const res = await fetch('https://yourname.pythonanywhere.com/scrape', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ url: url })
+                    });
+                    const data = await res.json();
+                    row.cells[1].innerHTML = data.emails.length > 0 ? `<span class="text-indigo-600 font-bold">${data.emails.join(', ')}</span>` : "None found";
+                } catch (e) {
+                    row.cells[1].innerHTML = "Error connecting";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
